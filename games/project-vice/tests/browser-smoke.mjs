@@ -1,0 +1,27 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+
+const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'] });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', error => errors.push(error.message));
+try {
+  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173', { waitUntil: 'networkidle' });
+  await page.waitForSelector('#main-menu:not(.hidden)');
+  await page.waitForSelector('#game');
+  await page.click('#settings-open');
+  assert.equal(await page.locator('#settings').evaluate(e => !e.classList.contains('hidden')), true);
+  await page.locator('#quality').selectOption('medium');
+  await page.locator('#settings-save').click();
+  await page.click('#new-game');
+  await page.waitForSelector('#hud:not(.hidden)');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#pause:not(.hidden)');
+  await page.click('#resume');
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('#hud').evaluate(e => !e.classList.contains('hidden')), true);
+  assert.deepEqual(errors, [], 'browser runtime errors');
+  console.log('Browser smoke passed: menu, settings, start, HUD, pause, resume; no page errors.');
+} finally {
+  await browser.close();
+}

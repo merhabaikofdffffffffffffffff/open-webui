@@ -21,8 +21,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-          cache-dependency-path: games/project-vice/package-lock.json
       - run: npm install
       - run: npm run build
       - run: npm test
@@ -37,7 +35,7 @@ jobs:
         with:
           node-version: 20
       - run: npm install
-      - run: npm install --no-save playwright
+      - run: npm install --no-save playwright wait-on
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: (npm run serve -- --port 4173 &) && npx wait-on http://127.0.0.1:4173

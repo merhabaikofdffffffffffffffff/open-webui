@@ -1,0 +1,1 @@
+{"name":"project-vice","version":"0.1.0","private":true,"type":"module","scripts":{"serve":"vite --host 0.0.0.0","test":"node --test"},"devDependencies":{"vite":"^6.0.0"}}

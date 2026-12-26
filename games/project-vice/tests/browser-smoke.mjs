@@ -18,7 +18,8 @@ try {
   await page.waitForSelector('#hud:not(.hidden)');
   await page.keyboard.press('Escape');
   await page.waitForSelector('#pause:not(.hidden)');
-  await page.locator('#resume').click();
+  await page.locator('#resume').click({ timeout: 10000 });
+  await page.waitForSelector('#pause.hidden');
   await page.waitForTimeout(600);
   assert.equal(await page.locator('#hud').evaluate(e => !e.classList.contains('hidden')), true);
   assert.deepEqual(errors, [], 'browser runtime errors');

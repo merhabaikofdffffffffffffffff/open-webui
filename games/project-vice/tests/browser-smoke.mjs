@@ -1,9 +1,10 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
-const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl'] });
+const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--use-gl=angle', '--use-angle=swiftshader', '--enable-webgl', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
+page.on('console', message => { if (message.type() === 'error') errors.push(`console: ${message.text()}`); });
 try {
   await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173', { waitUntil: 'networkidle' });
   await page.waitForSelector('#loading', { state: 'detached', timeout: 10000 });
@@ -22,4 +23,8 @@ try {
   assert.equal(await page.locator('#hud').evaluate(e => !e.classList.contains('hidden')), true);
   assert.deepEqual(errors, [], 'browser runtime errors');
   console.log('Browser smoke passed: menu, settings, start, HUD, pause, resume; no page errors.');
+} catch (error) {
+  console.error('Browser smoke failed:', error.message);
+  console.error('Captured browser errors:', errors);
+  throw error;
 } finally { await browser.close(); }
